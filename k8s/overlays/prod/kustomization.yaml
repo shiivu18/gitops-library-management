@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: library-prod
+resources:
+  - namespace.yaml
+  - ../../base
+patches:
+  - target: {kind: ConfigMap, name: library-config}
+    patch: |-
+      - op: replace
+        path: /data/APP_ENV
+        value: prod
+images:
+  - name: ghcr.io/shiivu18/library-management
+    newTag: latest   # CI updates this tag on every successful build

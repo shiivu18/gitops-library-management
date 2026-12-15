@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: library-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/shiivu18/gitops-library-management.git
+    targetRevision: main
+    path: k8s/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: library-dev
+  syncPolicy:
+    automated:        # auto-deploy + drift correction
+      prune: true
+      selfHeal: true
+    syncOptions: [CreateNamespace=true]

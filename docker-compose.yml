@@ -1,0 +1,11 @@
+# Quick local run without Kubernetes:  docker compose up --build
+services:
+  library:
+    build: ./app
+    ports: ["5050:5000"]
+    environment:
+      APP_ENV: local
+      APP_VERSION: compose
+    volumes: ["library-data:/data"]
+volumes:
+  library-data:

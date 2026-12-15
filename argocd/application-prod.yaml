@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: library-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/shiivu18/gitops-library-management.git
+    targetRevision: main
+    path: k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: library-prod
+  syncPolicy:        # manual sync = approval gate for production
+    syncOptions: [CreateNamespace=true]

@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library
+  labels: {app: library}
+spec:
+  replicas: 1            # SQLite on a single volume -> 1 replica
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: library}
+  template:
+    metadata:
+      labels: {app: library}
+    spec:
+      securityContext: {fsGroup: 10001}
+      containers:
+        - name: library
+          image: ghcr.io/shiivu18/library-management:latest
+          ports: [{containerPort: 5000}]
+          envFrom:
+            - configMapRef: {name: library-config}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 5000}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 5000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 256Mi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: library-data}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Management System</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fa;color:#1d2433}
+  header{background:#1f3a68;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+  .badge{background:#ffffff22;padding:4px 10px;border-radius:12px;font-size:13px}
+  main{max-width:1000px;margin:24px auto;padding:0 16px;display:grid;gap:20px}
+  section{background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 3px #0001}
+  h2{margin-top:0;font-size:18px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid #e6e9f0;font-size:14px}
+  form.inline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  input,select{padding:7px;border:1px solid #c5cbd8;border-radius:6px}
+  button{padding:7px 14px;border:0;border-radius:6px;background:#2f6fed;color:#fff;cursor:pointer}
+  button.warn{background:#d9534f}
+</style>
+</head>
+<body>
+<header>
+  <h1 style="margin:0;font-size:20px">Library Management System</h1>
+  <span class="badge">env: {{ env }} &middot; version: {{ version }}</span>
+</header>
+<main>
+  <section>
+    <h2>Books</h2>
+    <form class="inline" method="post" action="/books">
+      <input name="title" placeholder="Title" required>
+      <input name="author" placeholder="Author" required>
+      <input name="isbn" placeholder="ISBN">
+      <input name="copies" type="number" min="1" value="1" style="width:70px">
+      <button>Add book</button>
+    </form>
+    <table><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Available</th></tr>
+    {% for b in books %}<tr><td>{{b.id}}</td><td>{{b.title}}</td><td>{{b.author}}</td><td>{{b.isbn or ''}}</td><td>{{b.available}}/{{b.copies}}</td></tr>
+    {% else %}<tr><td colspan="5">No books yet.</td></tr>{% endfor %}</table>
+  </section>
+  <section>
+    <h2>Members</h2>
+    <form class="inline" method="post" action="/members">
+      <input name="name" placeholder="Name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <button>Add member</button>
+    </form>
+    <table><tr><th>ID</th><th>Name</th><th>Email</th></tr>
+    {% for m in members %}<tr><td>{{m.id}}</td><td>{{m.name}}</td><td>{{m.email}}</td></tr>
+    {% else %}<tr><td colspan="3">No members yet.</td></tr>{% endfor %}</table>
+  </section>
+  <section>
+    <h2>Issue a book</h2>
+    <form class="inline" method="post" action="/issue">
+      <select name="book_id" required>{% for b in books if b.available > 0 %}<option value="{{b.id}}">{{b.title}}</option>{% endfor %}</select>
+      <select name="member_id" required>{% for m in members %}<option value="{{m.id}}">{{m.name}}</option>{% endfor %}</select>
+      <button>Issue</button>
+    </form>
+    <h2>Active loans</h2>
+    <table><tr><th>Loan</th><th>Book</th><th>Member</th><th>Issued</th><th></th></tr>
+    {% for l in loans %}<tr><td>{{l.id}}</td><td>{{l.title}}</td><td>{{l.name}}</td><td>{{l.issued_on}}</td>
+      <td><form method="post" action="/return/{{l.id}}"><button class="warn">Return</button></form></td></tr>
+    {% else %}<tr><td colspan="5">No active loans.</td></tr>{% endfor %}</table>
+  </section>
+</main>
+</body>
+</html>
