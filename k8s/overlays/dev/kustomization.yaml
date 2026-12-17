@@ -12,4 +12,4 @@ patches:
         value: dev
 images:
   - name: ghcr.io/shiivu18/library-management
-    newTag: 243d49ccd919649739d301506c1ad1d16eca9534
+    newTag: c54fcfd65f4be238326bf76db750e7dc86322efc
